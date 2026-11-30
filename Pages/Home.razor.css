@@ -1,0 +1,268 @@
+.wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1.2rem 1rem 2rem;
+}
+
+h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    color: #8ab4f8;
+    margin: .4rem 0 1rem;
+}
+
+.calc {
+    width: 100%;
+    max-width: 780px;
+    background: #1e1f26;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 12px 44px rgba(0, 0, 0, .55);
+}
+
+/* ---------- экран ---------- */
+
+.screen {
+    background: #11131a;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    text-align: right;
+}
+
+.indicators {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.spacer {
+    flex: 1;
+}
+
+.ind {
+    background: #262933;
+    border: none;
+    color: #9aa0b0;
+    font-size: .7rem;
+    padding: 3px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+}
+
+.ind:hover {
+    filter: brightness(1.25);
+}
+
+.ind.on {
+    background: #3949ab;
+    color: #fff;
+}
+
+.expr {
+    color: #9aa0b0;
+    min-height: 1.25em;
+    font-size: .92rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.display {
+    color: #fff;
+    font-size: 2.4rem;
+    font-weight: 500;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- панели кнопок ---------- */
+
+.panels {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 10px;
+}
+
+.sci,
+.main {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+}
+
+.b {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 0;
+    cursor: pointer;
+    color: #e8eaf0;
+    background: #2a2d38;
+    font-size: 1rem;
+    transition: filter .1s, transform .05s;
+}
+
+.b:hover {
+    filter: brightness(1.25);
+}
+
+.b:active {
+    transform: scale(.94);
+}
+
+.fn {
+    background: #333748;
+    font-size: .82rem;
+}
+
+.fn.alt {
+    background: #4a3f78;
+}
+
+.digit {
+    background: #3c404d;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+.op {
+    background: #43465a;
+    color: #8ab4f8;
+    font-size: 1.15rem;
+}
+
+.mem {
+    background: #262933;
+    color: #7ee0a3;
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+.mem.on {
+    box-shadow: inset 0 0 0 1px #7ee0a3;
+}
+
+.danger {
+    background: #5a3a3a;
+    color: #ff9a9a;
+}
+
+.eq {
+    background: #4f7cff;
+    color: #fff;
+    font-size: 1.3rem;
+    grid-column: 4;
+    grid-row: 4 / span 2;
+}
+
+.plus {
+    grid-column: 4;
+    grid-row: 5;
+}
+
+/* ---------- журнал ---------- */
+
+.history {
+    margin-top: 12px;
+    background: #11131a;
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.history-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #9aa0b0;
+    font-size: .85rem;
+    margin-bottom: 6px;
+}
+
+.link {
+    background: none;
+    border: none;
+    color: #8ab4f8;
+    cursor: pointer;
+    font-size: .85rem;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+.empty {
+    color: #5c6370;
+    font-size: .85rem;
+    padding: 6px 2px;
+}
+
+.history-list {
+    max-height: 180px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.history-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 1px;
+    background: none;
+    border: none;
+    border-bottom: 1px solid #1e2130;
+    padding: 6px 4px;
+    cursor: pointer;
+    text-align: right;
+}
+
+.history-item:last-child {
+    border-bottom: none;
+}
+
+.history-item:hover {
+    background: #1a1d28;
+}
+
+.hi-expr {
+    color: #7a8090;
+    font-size: .78rem;
+}
+
+.hi-res {
+    color: #fff;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.hint {
+    margin-top: 1rem;
+    color: #5c6370;
+    font-size: .78rem;
+    text-align: center;
+    max-width: 640px;
+}
+
+/* ---------- адаптив ---------- */
+
+@media (max-width: 680px) {
+    .panels {
+        grid-template-columns: 1fr;
+    }
+
+    .display {
+        font-size: 1.9rem;
+    }
+
+    .fn {
+        font-size: .78rem;
+        padding: 9px 0;
+    }
+}

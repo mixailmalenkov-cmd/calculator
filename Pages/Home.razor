@@ -1,0 +1,183 @@
+@page "/"
+@implements IDisposable
+@inject IJSRuntime JS
+
+<PageTitle>Калькулятор</PageTitle>
+
+<div class="wrap">
+    <h1>Калькулятор</h1>
+
+    <div class="calc">
+        <div class="screen">
+            <div class="indicators">
+                <button class="ind @(Eng.Second ? "on" : null)" title="Обратные функции (sin⁻¹, cos⁻¹, tan⁻¹, eˣ, 10ˣ)"
+                        @onclick="Eng.ToggleSecond">2nd</button>
+                <button class="ind" title="Градусы / радианы" @onclick="Eng.ToggleAngle">
+                    @(Eng.Angle == AngleUnit.Degrees ? "DEG" : "RAD")
+                </button>
+                <span class="ind @(Eng.HasMemory ? "on" : null)" title="В памяти есть число">M</span>
+                <span class="spacer"></span>
+                <button class="ind" @onclick="ToggleHistory">Журнал</button>
+            </div>
+            <div class="expr" title="@Eng.Expression">@Eng.Expression</div>
+            <div class="display">@Eng.Display</div>
+        </div>
+
+        <div class="panels">
+            <div class="sci">
+                <button class="b fn @(Eng.Second ? "alt" : null)" @onclick="Eng.ToggleSecond">2nd</button>
+                <button class="b fn" @onclick="Eng.InsertPi">π</button>
+                <button class="b fn" @onclick="Eng.InsertE">e</button>
+                <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Rand)'>rand</button>
+                <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Factorial)'>n!</button>
+
+                <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Square)'>x²</button>
+                <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Cube)'>x³</button>
+                <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Sqrt)'>√x</button>
+                <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Cbrt)'>∛x</button>
+                <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Inv)'>1/x</button>
+
+                <button class="b fn" @onclick='() => Eng.SetOperation(BinaryOp.Pow)'>x^y</button>
+                <button class="b fn" @onclick='() => Eng.SetOperation(BinaryOp.Root)'>y√x</button>
+                <button class="b fn" @onclick='() => Eng.SetOperation(BinaryOp.Mod)'>mod</button>
+                <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Abs)'>|x|</button>
+                <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Floor)'>⌊x⌋</button>
+
+                @if (!Eng.Second)
+                {
+                    <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Sin)'>sin</button>
+                    <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Cos)'>cos</button>
+                    <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Tan)'>tan</button>
+                    <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Ln)'>ln</button>
+                    <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Log)'>log</button>
+                }
+                else
+                {
+                    <button class="b fn alt" @onclick='() => Eng.ApplyUnary(UnaryOp.Asin)'>sin⁻¹</button>
+                    <button class="b fn alt" @onclick='() => Eng.ApplyUnary(UnaryOp.Acos)'>cos⁻¹</button>
+                    <button class="b fn alt" @onclick='() => Eng.ApplyUnary(UnaryOp.Atan)'>tan⁻¹</button>
+                    <button class="b fn alt" @onclick='() => Eng.ApplyUnary(UnaryOp.Exp)'>eˣ</button>
+                    <button class="b fn alt" @onclick='() => Eng.ApplyUnary(UnaryOp.Exp10)'>10ˣ</button>
+                }
+
+                <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Sinh)'>sinh</button>
+                <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Cosh)'>cosh</button>
+                <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Tanh)'>tanh</button>
+                <button class="b fn" @onclick='() => Eng.ApplyUnary(UnaryOp.Log2)'>log₂</button>
+                <button class="b fn danger" @onclick="Eng.ClearEntry">CE</button>
+            </div>
+
+            <div class="main">
+                <button class="b danger" @onclick="Eng.ClearAll">C</button>
+                <button class="b" @onclick="Eng.Backspace">⌫</button>
+                <button class="b op" @onclick="Eng.Percent">%</button>
+                <button class="b op" @onclick='() => Eng.SetOperation(BinaryOp.Div)'>÷</button>
+                <button class="b mem @(Eng.HasMemory ? "on" : null)" @onclick="Eng.MemoryClear">MC</button>
+
+                <button class="b digit" @onclick='() => Eng.InputDigit("7")'>7</button>
+                <button class="b digit" @onclick='() => Eng.InputDigit("8")'>8</button>
+                <button class="b digit" @onclick='() => Eng.InputDigit("9")'>9</button>
+                <button class="b op" @onclick='() => Eng.SetOperation(BinaryOp.Mul)'>×</button>
+                <button class="b mem @(Eng.HasMemory ? "on" : null)" @onclick="Eng.MemoryRecall">MR</button>
+
+                <button class="b digit" @onclick='() => Eng.InputDigit("4")'>4</button>
+                <button class="b digit" @onclick='() => Eng.InputDigit("5")'>5</button>
+                <button class="b digit" @onclick='() => Eng.InputDigit("6")'>6</button>
+                <button class="b op" @onclick='() => Eng.SetOperation(BinaryOp.Sub)'>−</button>
+                <button class="b mem" @onclick="Eng.MemoryAdd">M+</button>
+
+                <button class="b digit" @onclick='() => Eng.InputDigit("1")'>1</button>
+                <button class="b digit" @onclick='() => Eng.InputDigit("2")'>2</button>
+                <button class="b digit" @onclick='() => Eng.InputDigit("3")'>3</button>
+                <button class="b eq" @onclick="Eng.Equals">=</button>
+                <button class="b mem" @onclick="Eng.MemorySubtract">M−</button>
+
+                <button class="b digit" @onclick="Eng.ToggleSign">±</button>
+                <button class="b digit" @onclick='() => Eng.InputDigit("0")'>0</button>
+                <button class="b digit" @onclick="Eng.InputDot">.</button>
+                <button class="b op plus" @onclick='() => Eng.SetOperation(BinaryOp.Add)'>+</button>
+                <button class="b mem" @onclick="Eng.MemoryStore">MS</button>
+            </div>
+        </div>
+
+        @if (_historyOpen)
+        {
+            <div class="history">
+                <div class="history-head">
+                    <span>Журнал</span>
+                    @if (Eng.HasHistory)
+                    {
+                        <button class="link" @onclick="Eng.ClearHistory">Очистить</button>
+                    }
+                </div>
+                @if (!Eng.HasHistory)
+                {
+                    <div class="empty">Пока пусто — вычисления появятся здесь</div>
+                }
+                else
+                {
+                    <div class="history-list">
+                        @foreach (var h in Enumerable.Reverse(Eng.History))
+                        {
+                            <button class="history-item" @onclick="() => Eng.Reuse(h)">
+                                <span class="hi-expr">@h.Expression</span>
+                                <span class="hi-res">= @h.Result</span>
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <p class="hint">Работает с клавиатуры: 0–9, + − * / % ^ , Enter, Backspace, Esc, s/c/t — sin/cos/tan, q — √, l — ln, p — π, ! — факториал</p>
+</div>
+
+@code {
+    private readonly CalculatorEngine Eng = new();
+    private bool _historyOpen = true;
+    private DotNetObjectReference<Home>? _objRef;
+
+    private void ToggleHistory() => _historyOpen = !_historyOpen;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _objRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("calcKeys.attach", _objRef);
+        }
+    }
+
+    [JSInvokable]
+    public void OnKey(string key)
+    {
+        switch (key)
+        {
+            case "0": case "1": case "2": case "3": case "4":
+            case "5": case "6": case "7": case "8": case "9":
+                Eng.InputDigit(key);
+                break;
+            case ".": case ",": Eng.InputDot(); break;
+            case "+": Eng.SetOperation(BinaryOp.Add); break;
+            case "-": Eng.SetOperation(BinaryOp.Sub); break;
+            case "*": Eng.SetOperation(BinaryOp.Mul); break;
+            case "/": Eng.SetOperation(BinaryOp.Div); break;
+            case "^": Eng.SetOperation(BinaryOp.Pow); break;
+            case "%": Eng.Percent(); break;
+            case "Enter": case "=": Eng.Equals(); break;
+            case "Backspace": Eng.Backspace(); break;
+            case "Escape": Eng.ClearAll(); break;
+            case "Delete": Eng.ClearEntry(); break;
+            case "!": Eng.ApplyUnary(UnaryOp.Factorial); break;
+            case "q": Eng.ApplyUnary(UnaryOp.Sqrt); break;
+            case "p": Eng.InsertPi(); break;
+            case "s": Eng.ApplyUnary(Eng.Second ? UnaryOp.Asin : UnaryOp.Sin); break;
+            case "c": Eng.ApplyUnary(Eng.Second ? UnaryOp.Acos : UnaryOp.Cos); break;
+            case "t": Eng.ApplyUnary(Eng.Second ? UnaryOp.Atan : UnaryOp.Tan); break;
+            case "l": Eng.ApplyUnary(Eng.Second ? UnaryOp.Exp : UnaryOp.Ln); break;
+        }
+    }
+
+    public void Dispose() => _objRef?.Dispose();
+}
