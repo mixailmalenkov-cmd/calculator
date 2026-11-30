@@ -113,10 +113,61 @@ code {
     text-align: start;
 }
 /* --- тема калькулятора --- */
+:root {
+    --bg: #12141b;
+    --text: #e8eaf0;
+    --display: #ffffff;
+    --accent: #8ab4f8;
+    --surface: #1e1f26;
+    --surface-2: #11131a;
+    --muted: #9aa0b0;
+    --faint: #5c6370;
+    --btn: #2a2d38;
+    --btn-fn: #333748;
+    --btn-fn-alt: #4a3f78;
+    --btn-digit: #3c404d;
+    --btn-op: #43465a;
+    --btn-subtle: #262933;
+    --mem-text: #7ee0a3;
+    --danger-bg: #5a3a3a;
+    --danger-text: #ff9a9a;
+    --eq-bg: #4f7cff;
+    --on-bg: #3949ab;
+    --border: #1e2130;
+    --hover: #1a1d28;
+    --shadow: rgba(0, 0, 0, .55);
+}
+
+html[data-theme="light"] {
+    --bg: #eef1f6;
+    --text: #1c1e26;
+    --display: #14161c;
+    --accent: #2b5fc7;
+    --surface: #ffffff;
+    --surface-2: #e7ebf2;
+    --muted: #5f6675;
+    --faint: #8a92a3;
+    --btn: #e2e6ee;
+    --btn-fn: #dbe0ea;
+    --btn-fn-alt: #d4cdf0;
+    --btn-digit: #ffffff;
+    --btn-op: #d3dcf5;
+    --btn-subtle: #e6eaf2;
+    --mem-text: #1e7a46;
+    --danger-bg: #f6d9d9;
+    --danger-text: #b03030;
+    --eq-bg: #3f6ef7;
+    --on-bg: #3f5fd9;
+    --border: #d8dee9;
+    --hover: #dfe4ee;
+    --shadow: rgba(30, 40, 70, .18);
+}
+
 html, body {
-    background: #12141b;
-    color: #e8eaf0;
+    background: var(--bg);
+    color: var(--text);
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    transition: background-color .2s ease, color .2s ease;
 }
 
 .app-main {

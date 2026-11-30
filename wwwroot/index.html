@@ -7,6 +7,14 @@
     <meta name="theme-color" content="#12141b" />
     <title>Калькулятор</title>
     <base href="/" />
+    <script>
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem("calc-theme"); } catch (e) { }
+            var theme = saved || (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
     <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="icon" type="image/png" href="favicon.png" />
@@ -39,6 +47,22 @@
                         dotnet.invokeMethodAsync("OnKey", e.key);
                     }
                 });
+            }
+        };
+        window.calcTheme = {
+            get: function () {
+                return document.documentElement.getAttribute("data-theme") || "dark";
+            },
+            set: function (t) {
+                document.documentElement.setAttribute("data-theme", t);
+                try { localStorage.setItem("calc-theme", t); } catch (e) { }
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.setAttribute("content", t === "light" ? "#eef1f6" : "#12141b");
+            },
+            toggle: function () {
+                var next = this.get() === "light" ? "dark" : "light";
+                this.set(next);
+                return next;
             }
         };
     </script>

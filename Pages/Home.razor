@@ -18,6 +18,7 @@
                 <span class="ind @(Eng.HasMemory ? "on" : null)" title="В памяти есть число">M</span>
                 <span class="spacer"></span>
                 <button class="ind" @onclick="ToggleHistory">Журнал</button>
+                <button class="ind" title="Светлая / тёмная тема" @onclick="ToggleTheme">@(_theme == "light" ? "🌙" : "☀️")</button>
             </div>
             <div class="expr" title="@Eng.Expression">@Eng.Expression</div>
             <div class="display">@Eng.Display</div>
@@ -89,13 +90,13 @@
                 <button class="b digit" @onclick='() => Eng.InputDigit("1")'>1</button>
                 <button class="b digit" @onclick='() => Eng.InputDigit("2")'>2</button>
                 <button class="b digit" @onclick='() => Eng.InputDigit("3")'>3</button>
-                <button class="b eq" @onclick="Eng.Equals">=</button>
+                <button class="b op" @onclick='() => Eng.SetOperation(BinaryOp.Add)'>+</button>
                 <button class="b mem" @onclick="Eng.MemorySubtract">M−</button>
 
                 <button class="b digit" @onclick="Eng.ToggleSign">±</button>
                 <button class="b digit" @onclick='() => Eng.InputDigit("0")'>0</button>
                 <button class="b digit" @onclick="Eng.InputDot">.</button>
-                <button class="b op plus" @onclick='() => Eng.SetOperation(BinaryOp.Add)'>+</button>
+                <button class="b eq" @onclick="Eng.Equals">=</button>
                 <button class="b mem" @onclick="Eng.MemoryStore">MS</button>
             </div>
         </div>
@@ -136,9 +137,15 @@
 @code {
     private readonly CalculatorEngine Eng = new();
     private bool _historyOpen = true;
+    private string _theme = "dark";
     private DotNetObjectReference<Home>? _objRef;
 
     private void ToggleHistory() => _historyOpen = !_historyOpen;
+
+    private async Task ToggleTheme()
+    {
+        _theme = await JS.InvokeAsync<string>("calcTheme.toggle");
+    }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -146,6 +153,8 @@
         {
             _objRef = DotNetObjectReference.Create(this);
             await JS.InvokeVoidAsync("calcKeys.attach", _objRef);
+            _theme = await JS.InvokeAsync<string>("calcTheme.get");
+            StateHasChanged();
         }
     }
 
