@@ -159,7 +159,7 @@
     }
 
     [JSInvokable]
-    public void OnKey(string key)
+    public async Task OnKey(string key)
     {
         switch (key)
         {
@@ -186,6 +186,7 @@
             case "t": Eng.ApplyUnary(Eng.Second ? UnaryOp.Atan : UnaryOp.Tan); break;
             case "l": Eng.ApplyUnary(Eng.Second ? UnaryOp.Exp : UnaryOp.Ln); break;
         }
+        await InvokeAsync(StateHasChanged);
     }
 
     public void Dispose() => _objRef?.Dispose();
